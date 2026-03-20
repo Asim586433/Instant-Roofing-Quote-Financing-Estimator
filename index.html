@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Instant Roofing Quote & Financing Estimator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step-number.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .step-number.completed {
+            background: #48bb78;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .step-label.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .progress-line {
+            flex: 1;
+            height: 2px;
+            background: #e0e0e0;
+            margin: 0 10px;
+            position: relative;
+            top: -12px;
+        }
+
+        .progress-line.active {
+            background: #667eea;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #718096;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error {
+            border-color: #fc8181;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Address Autocomplete */
+        .autocomplete-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .autocomplete-item:hover {
+            background: #f7fafc;
+        }
+
+        /* Map Container */
+        .map-container {
+            width: 100%;
+            height: 300px;
+            background: #f7fafc;
+            border-radius: 12px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+        }
+
+        .satellite-view {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Phone Verification */
+        .phone-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .phone-input-group input {
+            flex: 1;
+        }
+
+        .verify-btn {
+            padding: 15px 20px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .verify-btn:hover {
+            background: #38a169;
+        }
+
+        .verify-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .verification-code-input {
+            text-align: center;
+            font-size: 24px;
+            letter-spacing: 8px;
+            font-weight: 600;
+        }
+
+        /* Checkbox */
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+        }
+
+        .checkbox-container label {
+            margin: 0;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        /* Pricing Cards */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .pricing-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 25px 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+
+        .pricing-card.selected {
+            border-color: #667eea;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+            transform: scale(1.02);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .plan-price {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .price-total {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .price-monthly {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .price-sqft {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .features-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .features-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .features-list li:before {
+            content: "✓";
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .features-list li.limited:before {
+            content: "✗";
+            color: #fc8181;
+        }
+
+        /* Success Message */
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #48bb78;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            color: white;
+            font-size: 40px;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .phone-input-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 20px; }
+        .mb-4 { margin-bottom: 20px; }
+        .hidden { display: none; }
+        .verified-badge {
+            color: #48bb78;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-step" data-step="1">
+                <div class="step-number active" id="step1-num">1</div>
+                <div class="step-label active" id="step1-label">Address</div>
+            </div>
+            <div class="progress-line" id="progress1"></div>
+            
+            <div class="progress-step" data-step="2">
+                <div class="step-number" id="step2-num">2</div>
+                <div class="step-label" id="step2-label">Confirm</div>
+            </div>
+            <div class="progress-line" id="progress2"></div>
+            
+            <div class="progress-step" data-step="3">
+                <div class="step-number" id="step3-num">3</div>
+                <div class="step-label" id="step3-label">Details</div>
+            </div>
+            <div class="progress-line" id="progress3"></div>
+            
+            <div class="progress-step" data-step="4">
+                <div class="step-number" id="step4-num">4</div>
+                <div class="step-label" id="step4-label">Quote</div>
+            </div>
+        </div>
+
+        <!-- Screen 1: Address Input -->
+        <div class="screen active" id="screen1">
+            <h1>Get Your Instant Roofing Quote</h1>
+            <p class="subtitle">Enter your address to see your personalized estimate</p>
+            
+            <div class="form-group">
+                <label>Property Address</label>
+                <div class="autocomplete-container">
+                    <input type="text" id="addressInput" placeholder="Enter your street address..." autocomplete="off">
+                    <div class="autocomplete-dropdown" id="addressDropdown"></div>
+                </div>
+                <div class="error-message" id="addressError"></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitAddress()" id="addressSubmitBtn">See Your Price →</button>
+            
+            <p class="text-center" style="margin-top: 20px; font-size: 12px; color: #a0aec0;">
+                By continuing, you agree to our Terms of Service and Privacy Policy
+            </p>
+        </div>
+
+        <!-- Screen 2: Roof Confirmation -->
+        <div class="screen" id="screen2">
+            <h2>Is This Your Roof?</h2>
+            <p class="subtitle" id="confirmedAddress">123 Main St, New York, NY 10001</p>
+            
+            <div class="map-container">
+                <img src="https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+                     alt="Satellite view of roof" 
+                     class="satellite-view"
+                     style="object-fit: cover; width: 100%; height: 100%;">
+                <div class="map-overlay">🛰️ Satellite View</div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="goToScreen(1)">← Back</button>
+                <button class="btn btn-primary" onclick="confirmRoof()">Yes, Continue →</button>
+            </div>
+
+            <p class="text-center" style="margin-top: 20px; font-size: 12px; color: #a0aec0;">
+                Don't worry if the image isn't perfect - our team will verify during site visit
+            </p>
+        </div>
+
+        <!-- Screen 3: Lead Form -->
+        <div class="screen" id="screen3">
+            <h2>Almost There!</h2>
+            <p class="subtitle">Please provide your details to see your personalized quote</p>
+
+            <div id="verificationSection">
+                <!-- Phone Verification Step -->
+                <div id="phoneVerificationStep">
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <div class="phone-input-group">
+                            <input type="tel" id="phoneInput" placeholder="(555) 555-5555">
+                            <button class="verify-btn" onclick="sendVerificationCode()" id="sendCodeBtn">Verify</button>
+                        </div>
+                        <div class="error-message" id="phoneError"></div>
+                    </div>
+                </div>
+
+                <!-- Code Verification Step (Hidden by default) -->
+                <div id="codeVerificationStep" style="display: none;">
+                    <div class="form-group">
+                        <label>Enter 6-Digit Verification Code</label>
+                        <input type="text" id="verificationCode" class="verification-code-input" maxlength="6" placeholder="------">
+                        <div class="error-message" id="codeError"></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="verifyCode()" id="verifyCodeBtn">Verify Code</button>
+                    <button class="btn btn-secondary" onclick="backToPhoneVerification()">← Back</button>
+                </div>
+            </div>
+
+            <!-- Lead Form (Hidden until phone verified) -->
+            <div id="leadFormSection" style="display: none;">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="fullName" placeholder="John Doe">
+                    <div class="error-message" id="nameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="email" placeholder="john@example.com">
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Phone * 
+                        <span class="verified-badge" id="verifiedBadge">✓ Verified</span>
+                    </label>
+                    <input type="tel" id="verifiedPhone" disabled>
+                </div>
+
+                <div class="checkbox-container">
+                    <input type="checkbox" id="tcpaConsent">
+                    <label for="tcpaConsent">
+                        By checking this box, I consent to receive automated SMS messages and calls from roofing contractors about my quote. I understand that consent is not a condition of purchase. Reply STOP to opt-out.
+                    </label>
+                </div>
+                <div class="error-message" id="tcpaError"></div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="goToScreen(2)">← Back</button>
+                    <button class="btn btn-primary" onclick="submitLeadForm()" id="submitLeadBtn">See My Price →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: Pricing Reveal & Success -->
+        <div class="screen" id="screen4">
+            <div id="pricingSection">
+                <h2>Your Instant Quote</h2>
+                <p class="subtitle" id="quoteAddress">Based on 123 Main St, New York, NY</p>
+                
+                <div class="text-center" style="margin: 20px 0;">
+                    <span style="background: #c6f6d5; color: #22543d; padding: 8px 20px; border-radius: 30px; font-weight: 600;">
+                        ✓ Roof Size: 2,000 sq ft (estimated)
+                    </span>
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Good Plan -->
+                    <div class="pricing-card" onclick="selectPlan('good')" id="plan-good">
+                        <div class="plan-name">Good</div>
+                        <div class="plan-price">
+                            <div class="price-total">$8,500</div>
+                            <div class="price-monthly">or $112.50/mo*</div>
+                            <div class="price-sqft">$4.25/sq ft</div>
+                        </div>
+                        <ul class="features-list">
+                            <li>Standard asphalt shingles</li>
+                            <li>15-year warranty</li>
+                            <li>Basic underlayment</li>
+                            <li>2-3 day installation</li>
+                            <li class="limited">Limited color options</li>
+                        </ul>
+                    </div>
+
+                    <!-- Better Plan (Popular) -->
+                    <div class="pricing-card" onclick="selectPlan('better')" id="plan-better">
+                        <div class="popular-badge">Most Popular</div>
+                        <div class="plan-name">Better</div>
+                        <div class="plan-price">
+                            <div class="price-total">$12,000</div>
+                            <div class="price-monthly">or $158.75/mo*</div>
+                            <div class="price-sqft">$6.00/sq ft</div>
+                        </div>
+                        <ul class="features-list">
+                            <li>Architectural shingles</li>
+                            <li>25-year warranty</li>
+                            <li>Ice & water shield in valleys</li>
+                            <li>3-4 day installation</li>
+                            <li>10 color options</li>
+                        </ul>
+                    </div>
+
+                    <!-- Best Plan -->
+                    <div class="pricing-card" onclick="selectPlan('best')" id="plan-best">
+                        <div class="plan-name">Best</div>
+                        <div class="plan-price">
+                            <div class="price-total">$16,500</div>
+                            <div class="price-monthly">or $218.25/mo*</div>
+                            <div class="price-sqft">$8.25/sq ft</div>
+                        </div>
+                        <ul class="features-list">
+                            <li>Premium architectural shingles</li>
+                            <li>Lifetime warranty</li>
+                            <li>Full ice & water shield</li>
+                            <li>4-5 day installation</li>
+                            <li>20+ color options</li>
+                            <li>Class 4 impact resistance</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: #f7fafc; padding: 20px; border-radius: 15px; margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Ready to proceed?</h4>
+                            <p style="font-size: 12px; color: #718096;">*Monthly payment estimated at 9.9% APR for 120 months</p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="restartQuote()">Start Over</button>
+                            <button class="btn btn-primary" onclick="submitQuote()" id="continueBtn">Continue →</button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e2e8f0;">
+                        <button class="btn btn-outline" style="width: auto; padding: 12px 25px;" onclick="bookVerification()">
+                            📅 Book My 5-Minute Site Verification (Free)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Message (Hidden by default) -->
+            <div id="successSection" style="display: none;">
+                <div class="success-message">
+                    <div class="success-icon">✓</div>
+                    <h2 style="margin-bottom: 20px;">Thank You!</h2>
+                    <p style="color: #718096; margin-bottom: 30px;">
+                        Your quote has been saved. A roofing specialist will contact you within 24 hours to schedule your free site verification.
+                    </p>
+                    
+                    <div style="background: #ebf8ff; padding: 25px; border-radius: 15px; margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 15px;">Next Steps:</h3>
+                        <ul style="list-style: none; text-align: left;">
+                            <li style="margin-bottom: 10px;">✓ Check your email for quote details</li>
+                            <li style="margin-bottom: 10px;">📞 Expect a call from our team</li>
+                            <li style="margin-bottom: 10px;">📅 Schedule your 5-minute site verification</li>
+                        </ul>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="restartQuote()" style="width: auto; padding: 15px 40px;">
+                        Get Another Quote
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentStep = 1;
+        let selectedAddress = null;
+        let phoneVerified = false;
+        let verificationCode = '';
+        let selectedPlan = null;
+        let formData = {
+            fullName: '',
+            email: '',
+            phone: '',
+            address: null,
+            tcpaConsent: false
+        };
+
+        // Mock address database for autocomplete
+        const mockAddresses = [
+            '123 Main St, New York, NY 10001',
+            '456 Oak Ave, Los Angeles, CA 90001',
+            '789 Pine Rd, Chicago, IL 60601',
+            '321 Elm St, Houston, TX 77001',
+            '654 Maple Dr, Phoenix, AZ 85001',
+            '987 Cedar Ln, Philadelphia, PA 19101',
+            '147 Birch St, San Antonio, TX 78201',
+            '258 Spruce Ave, San Diego, CA 92101',
+            '369 Willow Rd, Dallas, TX 75201',
+            '741 Ash Dr, San Jose, CA 95101'
+        ];
+
+        // Address Autocomplete
+        const addressInput = document.getElementById('addressInput');
+        const addressDropdown = document.getElementById('addressDropdown');
+        const addressError = document.getElementById('addressError');
+
+        addressInput.addEventListener('input', function(e) {
+            const value = e.target.value.toLowerCase();
+            if (value.length < 2) {
+                addressDropdown.style.display = 'none';
+                return;
+            }
+
+            const matches = mockAddresses.filter(addr => 
+                addr.toLowerCase().includes(value)
+            ).slice(0, 5);
+
+            if (matches.length > 0) {
+                addressDropdown.innerHTML = matches.map(addr => 
+                    `<div class="autocomplete-item" onclick="selectAddress('${addr}')">${addr}</div>`
+                ).join('');
+                addressDropdown.style.display = 'block';
+            } else {
+                addressDropdown.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!addressInput.contains(e.target) && !addressDropdown.contains(e.target)) {
+                addressDropdown.style.display = 'none';
+            }
+        });
+
+        function selectAddress(address) {
+            addressInput.value = address;
+            addressDropdown.style.display = 'none';
+            selectedAddress = address;
+        }
+
+        // Navigation Functions
+        function goToScreen(screenNumber) {
+            // Update screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(`screen${screenNumber}`).classList.add('active');
+            
+            // Update progress bar
+            updateProgress(screenNumber);
+            
+            currentStep = screenNumber;
+        }
+
+        function updateProgress(step) {
+            // Reset all progress elements
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}-num`).className = 'step-number';
+                document.getElementById(`step${i}-label`).className = 'step-label';
+                if (i < 4) {
+                    document.getElementById(`progress${i}`).className = 'progress-line';
+                }
+            }
+
+            // Update completed steps
+            for (let i = 1; i < step; i++) {
+                document.getElementById(`step${i}-num`).classList.add('completed');
+                document.getElementById(`step${i}-label`).classList.add('active');
+                if (i < 4) {
+                    document.getElementById(`progress${i}`).classList.add('active');
+                }
+            }
+
+            // Update current step
+            document.getElementById(`step${step}-num`).classList.add('active');
+            document.getElementById(`step${step}-label`).classList.add('active');
+        }
+
+        // Screen 1: Address Submit
+        function submitAddress() {
+            const address = addressInput.value.trim();
+            
+            if (!address) {
+                addressError.textContent = 'Please enter your address';
+                addressInput.classList.add('error');
+                return;
+            }
+
+            if (address.length < 5) {
+                addressError.textContent = 'Please enter a valid address';
+                addressInput.classList.add('error');
+                return;
+            }
+
+            // Clear error
+            addressError.textContent = '';
+            addressInput.classList.remove('error');
+            
+            // Store address and update screen 2
+            selectedAddress = address;
+            document.getElementById('confirmedAddress').textContent = address;
+            
+            // Show loading state
+            const btn = document.getElementById('addressSubmitBtn');
+            btn.innerHTML = '<span class="loading"></span> Processing...';
+            btn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                btn.innerHTML = 'See Your Price →';
+                btn.disabled = false;
+                goToScreen(2);
+            }, 1000);
+        }
+
+        // Screen 2: Roof Confirmation
+        function confirmRoof() {
+            goToScreen(3);
+        }
+
+        // Screen 3: Phone Verification
+        function sendVerificationCode() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            const phoneError = document.getElementById('phoneError');
+
+            // Simple phone validation
+            const phoneRegex = /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4}$/;
+            
+            if (!phone) {
+                phoneError.textContent = 'Please enter your phone number';
+                return;
+            }
+
+            if (!phoneRegex.test(phone)) {
+                phoneError.textContent = 'Please enter a valid phone number';
+                return;
+            }
+
+            phoneError.textContent = '';
+
+            // Generate random 6-digit code
+            verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            console.log('Verification code:', verificationCode); // For demo purposes
+
+            // Show code verification step
+            document.getElementById('phoneVerificationStep').style.display = 'none';
+            document.getElementById('codeVerificationStep').style.display = 'block';
+
+            // Store phone number
+            formData.phone = phone;
+        }
+
+        function verifyCode() {
+            const code = document.getElementById('verificationCode').value.trim();
+            const codeError = document.getElementById('codeError');
+
+            if (!code || code.length !== 6) {
+                codeError.textContent = 'Please enter a valid 6-digit code';
+                return;
+            }
+
+            // In real app, verify against actual sent code
+            // For demo, accept any 6-digit number
+            codeError.textContent = '';
+
+            // Show loading
+            const btn = document.getElementById('verifyCodeBtn');
+            btn.innerHTML = '<span class="loading"></span> Verifying...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = 'Verify Code';
+                btn.disabled = false;
+
+                // Mark phone as verified
+                phoneVerified = true;
+                document.getElementById('verifiedPhone').value = formData.phone;
+                
+                // Hide verification sections, show lead form
+                document.getElementById('phoneVerificationStep').style.display = 'none';
+                document.getElementById('codeVerificationStep').style.display = 'none';
+                document.getElementById('leadFormSection').style.display = 'block';
+            }, 1000);
+        }
+
+        function backToPhoneVerification() {
+            document.getElementById('phoneVerificationStep').style.display = 'block';
+            document.getElementById('codeVerificationStep').style.display = 'none';
+            document.getElementById('verificationCode').value = '';
+        }
+
+        // Screen 3: Lead Form Submit
+        function submitLeadForm() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const tcpa = document.getElementById('tcpaConsent').checked;
+
+            let isValid = true;
+
+            // Validate name
+            if (!fullName || fullName.length < 2) {
+                document.getElementById('nameError').textContent = 'Please enter your full name';
+                isValid = false;
+            } else {
+                document.getElementById('nameError').textContent = '';
+            }
+
+            // Validate email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailRegex.test(email)) {
+                document.getElementById('emailError').textContent = 'Please enter a valid email';
+                isValid = false;
+            } else {
+                document.getElementById('emailError').textContent = '';
+            }
+
+            // Validate TCPA consent
+            if (!tcpa) {
+                document.getElementById('tcpaError').textContent = 'You must agree to continue';
+                isValid = false;
+            } else {
+                document.getElementById('tcpaError').textContent = '';
+            }
+
+            if (!isValid || !phoneVerified) return;
+
+            // Store form data
+            formData.fullName = fullName;
+            formData.email = email;
+            formData.tcpaConsent = tcpa;
+
+            // Show loading
+            const btn = document.getElementById('submitLeadBtn');
+            btn.innerHTML = '<span class="loading"></span> Submitting...';
+            btn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                btn.innerHTML = 'See My Price →';
+                btn.disabled = false;
+
+                // Update screen 4 with address
+                document.getElementById('quoteAddress').textContent = `Based on ${selectedAddress}`;
+                
+                goToScreen(4);
+            }, 1500);
+        }
+
+        // Screen 4: Plan Selection
+        function selectPlan(plan) {
+            selectedPlan = plan;
+
+            // Remove selected class from all cards
+            document.querySelectorAll('.pricing-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected class to chosen card
+            document.getElementById(`plan-${plan}`).classList.add('selected');
+        }
+
+        function submitQuote() {
+            if (!selectedPlan) {
+                alert('Please select a plan to continue');
+                return;
+            }
+
+            // Show loading
+            const btn = document.getElementById('continueBtn');
+            btn.innerHTML = '<span class="loading"></span> Processing...';
+            btn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                btn.innerHTML = 'Continue →';
+                btn.disabled = false;
+
+                // Hide pricing, show success
+                document.getElementById('pricingSection').style.display = 'none';
+                document.getElementById('successSection').style.display = 'block';
+            }, 1500);
+        }
+
+        function restartQuote() {
+            // Reset all state
+            currentStep = 1;
+            selectedAddress = null;
+            phoneVerified = false;
+            verificationCode = '';
+            selectedPlan = null;
+            formData = {
+                fullName: '',
+                email: '',
+                phone: '',
+                address: null,
+                tcpaConsent: false
+            };
+
+            // Reset form fields
+            document.getElementById('addressInput').value = '';
+            document.getElementById('phoneInput').value = '';
+            document.getElementById('verificationCode').value = '';
+            document.getElementById('fullName').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('tcpaConsent').checked = false;
+            
+            // Reset UI sections
+            document.getElementById('phoneVerificationStep').style.display = 'block';
+            document.getElementById('codeVerificationStep').style.display = 'none';
+            document.getElementById('leadFormSection').style.display = 'none';
+            document.getElementById('pricingSection').style.display = 'block';
+            document.getElementById('successSection').style.display = 'none';
+
+            // Remove selected class from pricing cards
+            document.querySelectorAll('.pricing-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Go to screen 1
+            goToScreen(1);
+        }
+
+        function bookVerification() {
+            alert('Thank you! A representative will call you within 5 minutes to schedule your site verification.');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress(1);
+        });
+    </script>
+</body>
+</html>
